@@ -50,6 +50,9 @@ UPDATE_PACKAGE() {
 
 # UPDATE_PACKAGE "包名" "项目地址" "项目分支" "pkg，可选，从大杂烩中单独提取包名插件"
 UPDATE_PACKAGE "frp" "laosan-xx/my-frp" "main"
+UPDATE_PACKAGE "sanlink" "laosan-xx/sanlink-alpha" "main"
+# sanlink 只发预编译二进制（源码在私有库），clone 失败时固件会静默缺包，这里显式提示一次
+[ -f ./package/sanlink-alpha/Makefile ] || echo "::warning::sanlink-alpha 未就位，本次固件不含 sanlink"
 UPDATE_PACKAGE "argon" "sbwml/luci-theme-argon" "openwrt-25.12"
 UPDATE_PACKAGE "aurora" "eamonxg/luci-theme-aurora" "master"
 UPDATE_PACKAGE "aurora-config" "eamonxg/luci-app-aurora-config" "master"
