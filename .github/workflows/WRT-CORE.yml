@@ -44,6 +44,10 @@ on:
         required: false
         default: false
         type: boolean
+      WRT_COMMIT:
+        required: false
+        default: ''
+        type: string
 
 env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
@@ -60,6 +64,7 @@ env:
   WRT_SOURCE: ${{inputs.WRT_SOURCE}}
   WRT_PACKAGE: ${{inputs.WRT_PACKAGE}}
   WRT_TEST: ${{inputs.WRT_TEST}}
+  WRT_COMMIT: ${{inputs.WRT_COMMIT}}
 
 jobs:
   core:
@@ -126,7 +131,19 @@ jobs:
       - name: Clone Code
         id: clone-code
         run: |
-          git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
+          if [ -n "$WRT_COMMIT" ]; then
+            mkdir -p ./wrt
+            git -C ./wrt init -q
+            git -C ./wrt remote add origin "$WRT_REPO"
+            git -C ./wrt fetch --depth=1 origin "$WRT_COMMIT"
+            git -C ./wrt checkout -q --detach FETCH_HEAD
+            test "$(git -C ./wrt rev-parse HEAD)" = "$WRT_COMMIT" || {
+              echo "Source checkout mismatch: $(git -C ./wrt rev-parse HEAD)"
+              exit 1
+            }
+          else
+            git clone --depth=1 --single-branch --branch "$WRT_BRANCH" "$WRT_REPO" ./wrt/
+          fi
 
           cd ./wrt/
           WRT_HASH=$(git rev-parse HEAD)

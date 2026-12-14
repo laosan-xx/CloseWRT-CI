@@ -28,6 +28,10 @@ on:
         default: 'openwrt-24.10-6.6'
         required: true
         type: string
+      COMMIT:
+        description: '源码提交 SHA，留空则跟随分支最新提交'
+        required: false
+        type: string
       PACKAGE:
         required: false
         type: string
@@ -71,5 +75,7 @@ jobs:
       WRT_SOURCE: ${{inputs.SOURCE}}
       #插件调整
       WRT_PACKAGE: ${{inputs.PACKAGE}}
+      #源码提交，留空则跟随分支
+      WRT_COMMIT: ${{inputs.COMMIT || ''}}
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
